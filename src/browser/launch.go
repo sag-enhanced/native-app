@@ -15,6 +15,7 @@ func prepareArguments(profile string, proxy *url.URL) []string {
 		"--no-first-run",
 		"--disable-search-engine-choice-screen", // disable search engine choice screen
 		"--new-window",
+		"--disable-background-timer-throttling",
 	}
 	if runtime.GOOS == "darwin" {
 		// removes the keychain prompt
