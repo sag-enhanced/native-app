@@ -9,7 +9,7 @@ require (
 	github.com/kbinani/screenshot v0.0.0-20250118074034-a3924b7bbc8c
 	github.com/makiuchi-d/gozxing v0.1.1
 	github.com/playwright-community/playwright-go v0.5001.0
-	github.com/sag-enhanced/webview_go v0.0.0-20240815072320-127806c5f14b
+	github.com/sag-enhanced/webview_go v0.0.0-20261216185905-4bf665fe3bb9
 	github.com/shirou/gopsutil/v4 v4.25.12
 	github.com/sqweek/dialog v0.0.0-20240226140203-065105509627
 	github.com/wzshiming/anyproxy v0.7.19

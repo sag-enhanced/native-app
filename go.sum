@@ -59,8 +59,8 @@ github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZb
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/power-devops/perfstat v0.0.0-20240221224432-82ca36839d55 h1:o4JXh1EVt9k/+g42oCprj/FisM4qX9L3sZB3upGN2ZU=
 github.com/power-devops/perfstat v0.0.0-20240221224432-82ca36839d55/go.mod h1:OmDBASR4679mdNQnz2pUhc2G8CO2JrUAVFDRBDP/hJE=
-github.com/sag-enhanced/webview_go v0.0.0-20240815072320-127806c5f14b h1:KbKqu6JHUVRLTGHGTGWg7IrNuVpsLQcJtHiyMzK7gdM=
-github.com/sag-enhanced/webview_go v0.0.0-20240815072320-127806c5f14b/go.mod h1:8ZubNkw6Duh0B4ubSSOfKXPPWxawrYSbDONZRAVsLQ4=
+github.com/sag-enhanced/webview_go v0.0.0-20261216185905-4bf665fe3bb9 h1:UnKHestBCVwW0xYhnDtepJxBqFjESWFuke0D+dyoUUM=
+github.com/sag-enhanced/webview_go v0.0.0-20261216185905-4bf665fe3bb9/go.mod h1:8ZubNkw6Duh0B4ubSSOfKXPPWxawrYSbDONZRAVsLQ4=
 github.com/shirou/gopsutil/v4 v4.25.12 h1:e7PvW/0RmJ8p8vPGJH4jvNkOyLmbkXgXW4m6ZPic6CY=
 github.com/shirou/gopsutil/v4 v4.25.12/go.mod h1:EivAfP5x2EhLp2ovdpKSozecVXn1TmuG7SMzs/Wh4PU=
 github.com/sqweek/dialog v0.0.0-20240226140203-065105509627 h1:2JL2wmHXWIAxDofCK+AdkFi1KEg3dgkefCsm7isADzQ=
