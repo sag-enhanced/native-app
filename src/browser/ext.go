@@ -5,10 +5,17 @@ import (
 	"path"
 
 	"github.com/sag-enhanced/native-app/src/options"
+	"github.com/sag-enhanced/native-app/src/pathguard"
 )
 
 func getExtensionList(options *options.Options, browser string) ([]string, error) {
-	ext := path.Join(options.DataDirectory, "ext", browser)
+	if err := pathguard.Component(browser); err != nil {
+		return nil, err
+	}
+	ext, err := pathguard.Join(options.DataDirectory, "ext/"+browser)
+	if err != nil {
+		return nil, err
+	}
 	files, err := os.ReadDir(ext)
 	extensions := []string{}
 	if err != nil {

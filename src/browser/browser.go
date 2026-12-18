@@ -7,12 +7,19 @@ import (
 	"path"
 
 	"github.com/sag-enhanced/native-app/src/options"
+	"github.com/sag-enhanced/native-app/src/pathguard"
 )
 
 func RunBrowser(stop context.Context, options *options.Options, browserUrl string, browser string, proxy *url.URL, profileId int32) error {
+	if err := pathguard.Component(browser); err != nil {
+		return err
+	}
 	var err error
 
-	profile := path.Join(options.DataDirectory, "profiles", browser, fmt.Sprint(profileId))
+	profile, err := pathguard.Join(options.DataDirectory, path.Join("profiles", browser, fmt.Sprint(profileId)))
+	if err != nil {
+		return err
+	}
 
 	args := prepareArguments(profile, proxy)
 	if extensions, err := getExtensionList(options, browser); err == nil {

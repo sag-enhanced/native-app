@@ -16,10 +16,14 @@ import (
 	"strings"
 
 	"github.com/sag-enhanced/native-app/src/options"
+	"github.com/sag-enhanced/native-app/src/pathguard"
 )
 
 func (b *Bindings) Ext(browser string) (*map[string]string, error) {
-	dir := path.Join(b.options.DataDirectory, "ext", browser)
+	dir, err := extensionPath(b.options, browser, "")
+	if err != nil {
+		return nil, err
+	}
 	extensions := map[string]string{}
 	files, err := os.ReadDir(dir)
 	// probably directory doesnt exist, so no extensions
@@ -31,7 +35,11 @@ func (b *Bindings) Ext(browser string) (*map[string]string, error) {
 		if !file.IsDir() {
 			continue
 		}
-		manifest, err := os.ReadFile(path.Join(dir, file.Name(), "manifest.json"))
+		manifestPath, err := pathguard.Join(dir, file.Name()+"/manifest.json")
+		if err != nil {
+			continue
+		}
+		manifest, err := os.ReadFile(manifestPath)
 		if err != nil {
 			continue
 		}
@@ -48,11 +56,15 @@ func (b *Bindings) Ext(browser string) (*map[string]string, error) {
 }
 
 func (b *Bindings) ExtInstall(name string, browser string, download string) error {
+	if err := pathguard.Component(name); err != nil {
+		return err
+	}
+	if _, err := extensionPath(b.options, browser, name); err != nil {
+		return err
+	}
+
 	if err := validatePublicDownloadURL(download); err != nil {
 		return errors.New("invalid download URL")
-	}
-	if path.Clean(name) != name || strings.Contains(name, ",") {
-		return errors.New("invalid extension name")
 	}
 
 	return installExtensionFromURL(name, browser, download, b.options)
@@ -93,11 +105,10 @@ func isPublicIP(ip net.IP) bool {
 }
 
 func (b *Bindings) ExtGetManifest(name string, browser string) (string, error) {
-	if path.Clean(name) != name || strings.Contains(name, ",") {
-		return "", errors.New("invalid extension name")
+	manifest, err := extensionManifestPath(b.options, browser, name)
+	if err != nil {
+		return "", err
 	}
-
-	manifest := path.Join(b.options.DataDirectory, "ext", browser, name, "manifest.json")
 
 	data, err := os.ReadFile(manifest)
 	if err != nil {
@@ -107,20 +118,21 @@ func (b *Bindings) ExtGetManifest(name string, browser string) (string, error) {
 }
 
 func (b *Bindings) ExtSetManifest(name string, browser string, manifest string) error {
-	if path.Clean(name) != name || strings.Contains(name, ",") {
-		return errors.New("invalid extension name")
+	manifestPath, err := extensionManifestPath(b.options, browser, name)
+	if err != nil {
+		return err
 	}
-
-	manifestPath := path.Join(b.options.DataDirectory, "ext", browser, name, "manifest.json")
 	return os.WriteFile(manifestPath, []byte(manifest), 0644)
 }
 
 func (b *Bindings) ExtUninstall(name string, browser string) error {
-	if path.Clean(name) != name || strings.Contains(name, ",") {
-		return errors.New("invalid extension name")
+	if err := pathguard.Component(name); err != nil {
+		return err
 	}
-
-	dir := path.Join(b.options.DataDirectory, "ext", browser, name)
+	dir, err := extensionPath(b.options, browser, name)
+	if err != nil {
+		return err
+	}
 	return os.RemoveAll(dir)
 }
 
@@ -149,7 +161,10 @@ func installExtensionFromURL(name string, browser string, download string, optio
 		return fmt.Errorf("HTTP request returned %d", resp.StatusCode)
 	}
 
-	dir := path.Join(options.DataDirectory, "ext", browser, name)
+	dir, err := extensionPath(options, browser, name)
+	if err != nil {
+		return err
+	}
 
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
@@ -178,7 +193,10 @@ func installExtensionFromURL(name string, browser string, download string, optio
 			continue
 		}
 
-		target := filepath.Join(dir, filepath.FromSlash(cleanName))
+		target, err := pathguard.Join(dir, cleanName)
+		if err != nil {
+			return err
+		}
 		if file.FileInfo().IsDir() {
 			if err := os.MkdirAll(target, 0755); err != nil {
 				return err
@@ -217,4 +235,28 @@ func installExtensionFromURL(name string, browser string, download string, optio
 	}
 
 	return nil
+}
+
+func extensionPath(opt *options.Options, browser, name string) (string, error) {
+	if err := pathguard.Component(browser); err != nil {
+		return "", err
+	}
+	relative := "ext/" + browser
+	if name != "" {
+		if err := pathguard.Component(name); err != nil {
+			return "", err
+		}
+		relative += "/" + name
+	}
+	return pathguard.Join(opt.DataDirectory, relative)
+}
+
+func extensionManifestPath(opt *options.Options, browser, name string) (string, error) {
+	if err := pathguard.Component(name); err != nil {
+		return "", err
+	}
+	if _, err := extensionPath(opt, browser, name); err != nil {
+		return "", err
+	}
+	return pathguard.Join(opt.DataDirectory, "ext/"+browser+"/"+name+"/manifest.json")
 }

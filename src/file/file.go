@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	"github.com/sag-enhanced/native-app/src/options"
+	"github.com/sag-enhanced/native-app/src/pathguard"
 )
 
 type FileHeader byte
@@ -136,6 +137,15 @@ func (fm *FileManager) UpdateFiles(ignoreCipher bool) []error {
 	return errors
 }
 
-func (fm *FileManager) GetFilename(name string) string {
-	return path.Join(fm.Options.DataDirectory, "data", name+".dat")
+func (fm *FileManager) GetFilename(name string) (string, error) {
+	if err := pathguard.Relative(name); err != nil {
+		return "", err
+	}
+	relative := "data/" + name + ".dat"
+	for _, suffix := range []string{"", ".tmp", ".bkp"} {
+		if _, err := pathguard.Join(fm.Options.DataDirectory, relative+suffix); err != nil {
+			return "", err
+		}
+	}
+	return pathguard.Join(fm.Options.DataDirectory, relative)
 }

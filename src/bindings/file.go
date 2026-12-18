@@ -2,11 +2,11 @@ package bindings
 
 import (
 	"encoding/base64"
-	"errors"
 	"os"
-	"path"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/sag-enhanced/native-app/src/pathguard"
 )
 
 func (b *Bindings) FsReadFile(filename string) (string, error) {
@@ -80,14 +80,11 @@ func (b *Bindings) FsMkdir(dirname string) error {
 }
 
 func (b *Bindings) fsValidateFilename(filename string) (string, error) {
-	cleaned := path.Clean(strings.ReplaceAll(filename, "\\", "/"))
-	if cleaned != filename {
-		return "", errors.New("Invalid filename")
+	if err := pathguard.Relative(filename); err != nil {
+		return "", err
 	}
-
-	realName := path.Clean(path.Join(b.options.DataDirectory, "files", filename))
-	if !strings.HasPrefix(realName, b.options.DataDirectory) {
-		return "", errors.New("Invalid filename")
+	if filename == "." {
+		return pathguard.Join(b.options.DataDirectory, "files")
 	}
-	return realName, nil
+	return pathguard.Join(b.options.DataDirectory, "files/"+filename)
 }

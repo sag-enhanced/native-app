@@ -6,18 +6,25 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path"
+
+	"github.com/sag-enhanced/native-app/src/pathguard"
 )
 
 func (b *Bindings) Get(key string) (string, error) {
-	filenameNew := b.fm.GetFilename(key)
+	filenameNew, err := b.fm.GetFilename(key)
+	if err != nil {
+		return "", err
+	}
 	data, err := b.fm.ReadFile(filenameNew)
 	if err == nil {
 		return string(data), nil
 	}
 
 	// fallback to old file (pre b7)
-	filenameOld := path.Join(b.options.DataDirectory, key+".dat")
+	filenameOld, err := pathguard.Join(b.options.DataDirectory, key+".dat")
+	if err != nil {
+		return "", err
+	}
 	data, err = os.ReadFile(filenameOld)
 	if err != nil {
 		return "", err
@@ -37,6 +44,9 @@ func (b *Bindings) Get(key string) (string, error) {
 }
 
 func (b *Bindings) Set(key string, value string) error {
-	filename := b.fm.GetFilename(key)
+	filename, err := b.fm.GetFilename(key)
+	if err != nil {
+		return err
+	}
 	return b.fm.WriteFile(filename, []byte(value), false)
 }
