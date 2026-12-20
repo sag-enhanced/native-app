@@ -1,5 +1,3 @@
-//go:build !darwin || CI
-
 package bindings
 
 import (
